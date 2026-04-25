@@ -39,7 +39,17 @@
     <li>Bildirim ayarlari</li>
   </ul>
 
-  <h3>1.3 Isteges Bagli Bulut Yedek (Kullanici Izniyle)</h3>
+  <h3>1.3 Google Hesabi ile Giris (Isteges Bagli)</h3>
+  <p>Web sitesinde "Google ile Giris" ozelligini kullanirsaniz, Google sizden asagidaki bilgileri uygulamamiza paylasir:</p>
+  <ul>
+    <li>Ad ve soyad</li>
+    <li>E-posta adresi</li>
+    <li>Profil fotografi (varsa)</li>
+    <li>Google hesap kimligi (sub)</li>
+  </ul>
+  <p>Bu bilgiler yalnizca oturum yonetimi icin kullanilir, ucuncu taraflarla paylasilmaz ve cihazinizdaki tarayicida saklanir. Google Sign-In, OAuth 2.0 standardini kullanir.</p>
+
+  <h3>1.4 Isteges Bagli Bulut Yedek (Kullanici Izniyle)</h3>
   <p>Kullanici "Bulut Yedek" ozelligini acarsa:</p>
   <ul>
     <li>Finansal veriler anonim bir cihaz anahtari (device key) ile bulut depolama hizmetine gonderilir</li>
@@ -48,7 +58,7 @@
     <li>Kullanici istedigi zaman bu ozelligi kapatabilir</li>
   </ul>
 
-  <h3>1.4 AI Destekli Ozellikler (Kullanici Izniyle)</h3>
+  <h3>1.5 AI Destekli Ozellikler (Kullanici Izniyle)</h3>
   <p>Asagidaki ozellikler icin veri ucuncu taraf AI servisine (Anthropic Claude) gonderilir:</p>
   <ul>
     <li><strong>Fis Tarama:</strong> Kamera ile cekilen fis fotografi</li>
@@ -78,6 +88,7 @@
   <ul>
     <li><strong>Anthropic Claude API</strong> (AI ozellikleri) — Cloudflare Worker + Supabase Edge Function araciligiyla</li>
     <li><strong>Gofile/Cloudflare KV</strong> (bulut yedek, isteges bagli)</li>
+    <li><strong>Google Sign-In (Google Identity Services)</strong> — web giris (isteges bagli)</li>
   </ul>
   <h3>Reklam</h3>
   <p>Uygulama reklam banner'i icerebilir. Reklamlar Google AdMob araciligiyla gosterilir. Pro kullanicilar reklamsiz deneyim yasar.</p>

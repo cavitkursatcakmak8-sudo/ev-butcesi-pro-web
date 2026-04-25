@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ev Bütçesi Pro — AI Destekli Kişisel Finans</title>
   <meta name="description" content="Türkiye'nin en kapsamlı kişisel finans uygulaması. AI fiş tarama, akıllı SMS okuma, bütçe planlama.">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -56,6 +57,33 @@
       border-top: 1px solid rgba(255,255,255,0.08); margin-top: 60px;
     }
     footer a { color: #a5b4fc; text-decoration: none; margin: 0 8px; }
+    .auth-card {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px; padding: 28px 24px; text-align: center; margin: 0 0 40px;
+    }
+    .auth-card h2 { font-size: 22px; margin-bottom: 8px; }
+    .auth-card .auth-sub {
+      color: rgba(255,255,255,0.65); font-size: 14px; margin-bottom: 20px;
+    }
+    .g-wrap { display: flex; justify-content: center; }
+    .user-card {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; flex-wrap: wrap;
+    }
+    .user-card img {
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.2);
+    }
+    .user-info { text-align: left; }
+    .user-info .name { font-weight: 700; font-size: 16px; }
+    .user-info .email { color: rgba(255,255,255,0.6); font-size: 13px; }
+    .logout-btn {
+      background: rgba(239,68,68,0.15); color: #fca5a5;
+      border: 1px solid rgba(239,68,68,0.35);
+      padding: 8px 16px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,0.25); }
   </style>
 </head>
 <body>
@@ -71,6 +99,37 @@
         <span class="badge">🔐 %100 Gizli</span>
       </div>
     </header>
+
+    <!-- Google Cloud Console > APIs & Services > Credentials > OAuth client ID (Web). Authorized origin: bu sitenin URL'si. -->
+    <div class="auth-card" id="authCard">
+      <div id="loginView">
+        <h2>🔐 Google ile Giriş</h2>
+        <p class="auth-sub">Bulut yedek ve cihazlar arası senkron için hesabınla giriş yap.</p>
+        <div id="g_id_onload"
+             data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+             data-callback="handleCredentialResponse"
+             data-auto_prompt="false"></div>
+        <div class="g-wrap">
+          <div class="g_id_signin"
+               data-type="standard"
+               data-theme="filled_black"
+               data-text="signin_with"
+               data-shape="pill"
+               data-size="large"
+               data-locale="tr"></div>
+        </div>
+      </div>
+      <div id="userView" style="display:none">
+        <div class="user-card">
+          <img id="userAvatar" alt="">
+          <div class="user-info">
+            <div class="name" id="userName"></div>
+            <div class="email" id="userEmail"></div>
+          </div>
+          <button class="logout-btn" type="button" onclick="signOut()">Çıkış</button>
+        </div>
+      </div>
+    </div>
 
     <div class="section">
       <h2>Özellikler</h2>
@@ -144,5 +203,46 @@
       </p>
     </footer>
   </div>
+
+  <script>
+    function parseJwt(token) {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(atob(base64).split('').map(function (c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+      }).join(''));
+      return JSON.parse(json);
+    }
+
+    function showUser(profile) {
+      document.getElementById('userAvatar').src = profile.picture || '';
+      document.getElementById('userName').textContent = profile.name || '';
+      document.getElementById('userEmail').textContent = profile.email || '';
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('userView').style.display = 'block';
+    }
+
+    function handleCredentialResponse(response) {
+      const profile = parseJwt(response.credential);
+      const data = { name: profile.name, email: profile.email, picture: profile.picture, sub: profile.sub };
+      try { localStorage.setItem('ebp_user', JSON.stringify(data)); } catch (e) {}
+      showUser(data);
+    }
+
+    function signOut() {
+      try { localStorage.removeItem('ebp_user'); } catch (e) {}
+      if (window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.disableAutoSelect();
+      }
+      document.getElementById('loginView').style.display = 'block';
+      document.getElementById('userView').style.display = 'none';
+    }
+
+    (function restore() {
+      try {
+        const saved = localStorage.getItem('ebp_user');
+        if (saved) showUser(JSON.parse(saved));
+      } catch (e) {}
+    })();
+  </script>
 </body>
 </html>
